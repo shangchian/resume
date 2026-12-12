@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-async function render() {
+async function render(path = "/") {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
   const { default: worker } = await import(workerUrl.href);
 
   return worker.fetch(
-    new Request("http://localhost/", {
+    new Request(new URL(path, "http://localhost"), {
       headers: { accept: "text/html" },
     }),
     {
@@ -51,4 +51,94 @@ test("server-renders the resume builder shell", async () => {
   assert.match(html, /登入與註冊流程 Demo/);
   assert.doesNotMatch(html, /Your site is taking shape|Building your site/i);
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton/i);
+});
+
+function resumeArticle(html) {
+  const article = html.match(/<article\b[^>]*>[\s\S]*?<\/article>/)?.[0];
+  assert.ok(article);
+  return article;
+}
+
+function jobCompanies(article) {
+  return new Set(Array.from(
+    article.matchAll(/<section class="job"[^>]*>[\s\S]*?<h4>([^<]+)<\/h4>/g),
+    ([, company]) => company,
+  ));
+}
+
+function portfolioCards(article) {
+  return new Map(Array.from(
+    article.matchAll(/<section class="portfolio-card" id="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g),
+    ([, id, card]) => [id, card],
+  ));
+}
+
+function links(markup) {
+  return Array.from(
+    markup.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g),
+    ([, href]) => new URL(href.replaceAll("&amp;", "&"), "https://shangchian.github.io/resume/").href,
+  );
+}
+
+function attachmentLinks(article) {
+  const list = article.match(/<div class="attachment-list">([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(list);
+  return links(list);
+}
+
+const featuredIds = ["energy-platform", "indigenous-knowledge", "hamastar-cicd", "giant-wms"];
+
+test("renders the read-only two-page Yuchen selection", async () => {
+  const response = await render("/?profile=yuchen-manager&mode=edit");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  const article = resumeArticle(html);
+  assert.match(article, /軟體課級主管 \/ 全端系統架構與專案管理/);
+  assert.doesNotMatch(article, /App first, backend capable/);
+  assert.match(article, /ASP\.NET Core Blazor/);
+  for (const company of ["圓展科技股份有限公司", "高琪系統整合有限公司", "華碩電腦股份有限公司"]) {
+    assert.ok(article.includes(`<h4>${company}</h4>`), `expanded job for ${company}`);
+  }
+  assert.equal(jobCompanies(article).size, 7);
+  assert.deepEqual([...portfolioCards(article).keys()], featuredIds);
+  assert.equal(attachmentLinks(article).length, 1);
+  assert.match(html, />下載 PDF<\/button>/);
+  assert.match(html, />下載 JSON<\/button>/);
+  assert.doesNotMatch(html, /<textarea\b/);
+});
+
+test("the full Yuchen profile expands every job, project and supporting resource", async () => {
+  const originalResponse = await render("/?resume=detail");
+  const original = resumeArticle(await originalResponse.text());
+  const response = await render("/?profile=yuchen-manager&resume=detail&mode=edit");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  const full = resumeArticle(html);
+  assert.match(full, /軟體課級主管 \/ 全端系統架構與專案管理/);
+  assert.doesNotMatch(html, /<textarea\b/);
+  assert.deepEqual(jobCompanies(full), jobCompanies(original));
+  assert.match(full, /台新人壽/);
+  assert.match(full, /class="job-portfolio"[^>]*>ECO-Buddy 手機遊戲與營運後台導覽（PDF）/);
+  const expected = portfolioCards(original);
+  const actual = portfolioCards(full);
+  assert.deepEqual([...actual.keys()].slice(0, 4), featuredIds);
+  assert.deepEqual(new Set(actual.keys()), new Set(expected.keys()));
+  for (const [id, card] of expected) {
+    const fullLinks = links(actual.get(id));
+    for (const href of links(card)) {
+      assert.ok(fullLinks.includes(href), `missing resource for ${id}: ${href}`);
+    }
+  }
+  assert.ok(links(actual.get("giant-wms")).some(href => href.endsWith("app-experience-2021-2024.pdf#page=3")));
+  assert.deepEqual(new Set(attachmentLinks(full)), new Set(attachmentLinks(original)));
+});
+
+test("an unrecognized profile falls back to the original detailed resume", async () => {
+  const response = await render("/?profile=unknown&resume=detail");
+  assert.equal(response.status, 200);
+  const article = resumeArticle(await response.text());
+  assert.match(article, /Flutter App \/ REST 後端 \/ 技術主導工程師/);
+  assert.match(article, /id="ecoco-app"/);
+  assert.match(article, /ASP\.NET Core Blazor/);
+  assert.doesNotMatch(article, /軟體課級主管/);
 });

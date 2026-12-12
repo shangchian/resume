@@ -790,6 +790,24 @@ address {
   margin: 0 auto;
 }
 
+.profile-actions {
+  position: relative;
+  max-width: 1040px;
+  margin: 0 auto 12px;
+}
+
+.profile-actions a {
+  align-self: center;
+  margin-right: 6px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+[data-resume-profile="yuchen-manager"] .title {
+  text-wrap: balance;
+}
+
 @media (max-width: 1080px) {
   .workspace {
     grid-template-columns: 1fr;
@@ -877,6 +895,10 @@ address {
   }
 
   .site {
+    --print-font-size: 11px;
+    --print-line-height: 1.42;
+    min-height: 0;
+    overflow: visible;
     padding: 0;
   }
 
@@ -896,6 +918,7 @@ address {
   }
 
   .resume-sheet {
+    overflow: visible;
     border: 0;
     border-radius: 0;
     box-shadow: none;
@@ -903,31 +926,50 @@ address {
   }
 
   .resume-hero {
-    padding-bottom: 12px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 8px;
+  }
+
+  .resume-kicker {
+    margin-bottom: 5px;
+    font-size: 10px;
   }
 
   .resume-hero h2 {
-    font-size: 38px;
+    font-size: 32px;
   }
 
   .title {
-    font-size: 17px;
+    margin-top: 6px;
+    font-size: 15px;
+  }
+
+  .identity-aside {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 10px;
   }
 
   address {
+    min-width: 0;
+    gap: 2px;
+    text-align: right;
     font-size: 11px;
   }
 
   .profile-photo {
-    width: 82px;
-    height: 82px;
+    width: 68px;
+    height: 68px;
     box-shadow: none;
   }
 
   .resume-section {
-    grid-template-columns: 88px 1fr;
-    gap: 14px;
-    padding: 10px 0;
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: 10px;
+    padding: 6px 0;
   }
 
   .resume-section h3 {
@@ -941,8 +983,13 @@ address {
   .skill-block p,
   .archive-summary p,
   .portfolio-card p {
-    font-size: 10.5px;
-    line-height: 1.42;
+    font-size: var(--print-font-size);
+    line-height: var(--print-line-height);
+  }
+
+  .summary p,
+  .core-grid p {
+    padding: 5px 8px;
   }
 
   .core-grid,
@@ -950,10 +997,34 @@ address {
     grid-template-columns: 1fr 1fr;
   }
 
-  .job,
-  .portfolio-card,
+  .core-grid {
+    gap: 5px 8px;
+  }
+
+  .skill-grid {
+    gap: 5px;
+  }
+
+  .skill-block {
+    grid-template-columns: 86px minmax(0, 1fr);
+    gap: 8px;
+  }
+
   .timeline {
-    gap: 7px;
+    display: block;
+  }
+
+  .job {
+    gap: 4px;
+  }
+
+  .job + .job,
+  .archive-summary {
+    margin-top: 9px;
+  }
+
+  .job-head {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .job h4,
@@ -964,14 +1035,23 @@ address {
 
   .job-head p,
   .job time,
+  .education-block time,
   .skill-block span,
   .portfolio-head time,
   .portfolio-head span {
     font-size: 10px;
   }
 
-  .skill-block {
-    grid-template-columns: 74px 1fr;
+  .job ul {
+    gap: 3px;
+  }
+
+  .focus {
+    padding: 3px 7px;
+  }
+
+  .stack {
+    gap: 3px;
   }
 
   .stack span {
@@ -979,11 +1059,150 @@ address {
     padding: 2px 5px;
   }
 
-  .resource-links,
+  .resource-disclosure,
   .job-links,
   [data-resume-mode="compact"] .stack,
   [data-resume-mode="compact"] .portfolio-section,
   [data-resume-mode="compact"] .references-section {
     display: none;
+  }
+
+  .attachment-list,
+  .education-block ul {
+    gap: 6px;
+  }
+
+  .attachment-list a,
+  .education-block > section {
+    break-inside: avoid;
+  }
+
+  .education-block h4,
+  .attachment-list span {
+    font-size: 13px;
+  }
+
+  .education-block ul,
+  .portfolio-card small,
+  .attachment-list small {
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  [data-resume-mode="compact"] {
+    .job { gap: 2px; }
+    .job ul { gap: 1px; }
+    .job-portfolio { font-size: 10px; }
+
+    .archive-summary {
+      padding-top: 5px;
+      gap: 3px;
+    }
+
+    .archive-summary div { gap: 2px; }
+    .archive-summary span {
+      min-width: 100px;
+      font-size: 10px;
+    }
+  }
+
+  [data-resume-mode="detail"]:not([data-resume-profile="yuchen-manager"]) {
+    --print-font-size: 12px;
+    --print-line-height: 1.49;
+
+    .resume-section { padding: 8px 0; }
+    .job { gap: 5px; }
+    .job + .job { margin-top: 14px; }
+    .portfolio-grid, .education-block { gap: 12px; }
+    .portfolio-card {
+      padding: 12px;
+      gap: 7px;
+    }
+    .attachment-list a { padding: 8px 10px; }
+    .education-block ul, .portfolio-card small, .attachment-list small {
+      font-size: var(--print-font-size);
+      line-height: var(--print-line-height);
+    }
+  }
+
+  [data-resume-profile="yuchen-manager"] {
+    --print-font-size: 11.5px;
+
+    .skill-block { grid-template-columns: 140px minmax(0, 1fr); }
+    .job + .job { margin-top: 8px; }
+    .job ul { list-style-type: disc; }
+    .stack {
+      gap: 0 6px;
+      line-height: 1.15;
+    }
+    .stack span {
+      padding: 0;
+      border: 0;
+    }
+    .portfolio-grid { gap: 7px; }
+    .portfolio-card {
+      padding: 7px 8px;
+      gap: 3px;
+    }
+    .resource-links { padding-top: 0; }
+    .resource-links a {
+      min-height: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      font-size: 11px;
+      text-decoration: underline;
+    }
+    .attachment-list a { padding: 6px 8px; }
+    .education-block {
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .education-block .job-head { display: block; }
+  }
+
+  [data-resume-edition="full"] {
+    --print-font-size: 12.5px;
+    --print-line-height: 1.48;
+
+    .job { gap: 5px; }
+    .job + .job { margin-top: 10px; }
+    .stack span { font-size: 10px; }
+    .portfolio-grid { gap: 10px; }
+    .portfolio-card {
+      padding: 12px;
+      gap: 6px;
+    }
+    .portfolio-card p {
+      font-size: 13px;
+      line-height: 1.52;
+    }
+    .portfolio-card small, .resource-links a, .attachment-list small, .education-block ul {
+      font-size: 12px;
+    }
+    .attachment-list a { padding: 9px 10px; }
+    .education-block {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .education-block .job-head { display: grid; }
+    .education-block time { font-size: 11px; }
+
+    #energy-platform, #indigenous-knowledge {
+      grid-column: 1 / -1;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 16px;
+    }
+    #energy-platform .resource-links {
+      grid-column: 2;
+      grid-row: 1 / span 5;
+      gap: 5px;
+    }
+    #indigenous-knowledge {
+      .portfolio-head { grid-column: 1 / -1; }
+      h4 { grid-area: 2 / 1; }
+      p { grid-area: 3 / 1 / span 2; }
+      small, .stack, .resource-links { grid-column: 2; }
+    }
   }
 }

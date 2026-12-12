@@ -4,9 +4,33 @@
 
 公開履歷版目前讀取的是「已部署在 GitHub Pages 的固定履歷資料」：
 
-- 公開履歷版：https://shangchian.github.io/resume/
-- 完整履歷版：https://shangchian.github.io/resume/?resume=detail
+- [原履歷・公開精簡版](https://shangchian.github.io/resume/)
+- [原履歷・公開完整版](https://shangchian.github.io/resume/?resume=detail)
 - 個人編輯工具版：https://shangchian.github.io/resume/?mode=edit
+
+### 宇辰系統科技・台南軟體課級主管
+
+執行 `npm run build:github-pages` 與 `npm run preview:github-pages` 後，可從下表預覽。GitHub Pages 部署後即可使用分享網址。
+
+| 版本 | 內容 | 本機預覽 | 部署後分享 |
+| --- | --- | --- | --- |
+| 兩頁投遞版 | 7 段精選經歷、4 件作品、1 份參考附件與進修課程 | [預覽投遞版](http://127.0.0.1:4173/resume/?profile=yuchen-manager) | [投遞版網址](https://shangchian.github.io/resume/?profile=yuchen-manager) |
+| 完整版 | 9 段經歷、9 件作品、3 份參考附件與進修課程，保留作品的操作影片與文件連結 | [預覽完整版](http://127.0.0.1:4173/resume/?profile=yuchen-manager&resume=detail) | [完整版網址](https://shangchian.github.io/resume/?profile=yuchen-manager&resume=detail) |
+
+兩個版本都採用 `app/yuchen-manager.ts` 的主管定位，與編輯器的本機草稿獨立。頁首可以切換版本，「下載 PDF」與「下載 JSON」會匯出當前版本。
+
+以 Chrome 選 A4、縮放 100%、關閉頁首及頁尾列印，宇辰投遞版為 2 頁，宇辰完整版為 4 頁。完整版的分頁如下。
+
+| 頁次 | 內容 |
+| --- | --- |
+| 1 | 主管定位、核心能力、技術棧，以及凡立橙與銳宇能源的經歷 |
+| 2 | 個人 IoT 專案、哈瑪星、圓展、高琪、成大 |
+| 3 | 華碩、芯鼎，以及能源監控、原住民知識體系、CI/CD、WMS 四件作品 |
+| 4 | 其餘五件作品、三份參考附件、學歷及 ASP.NET Core Blazor 進修 |
+
+同樣設定下，原履歷的公開精簡版為 1 頁，公開完整版為 4 頁。
+
+### 本機編輯
 
 個人編輯工具版中新增的履歷資料或上傳的圖片，會存在本機瀏覽器的
 `localStorage`。因此，在編輯模式新增的資料，可以在同一台電腦、同一個瀏覽器的
@@ -21,7 +45,7 @@
 
 1. 在編輯模式整理資料。
 2. 匯出 JSON，或直接提供要修改的內容。
-3. 更新 `resume-data.ts`。
+3. 原履歷資料維護於 `app/resume-data.ts`，宇辰版的敘事與精選項目維護於 `app/yuchen-manager.ts`。
 4. 推送到 GitHub。
 5. GitHub Pages 重新部署後，公開履歷版就會更新。
 
