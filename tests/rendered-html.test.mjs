@@ -88,11 +88,24 @@ function attachmentLinks(article) {
 
 const featuredIds = ["energy-platform", "indigenous-knowledge", "hamastar-cicd", "giant-wms"];
 
+function checkPublicYuchenPage(html) {
+  const article = resumeArticle(html);
+  assert.match(article, /<h4>凡立橙股份有限公司<\/h4>\s*<p>App \/ Web 跨平台開發負責人<\/p>/);
+  assert.match(article, /<h4>銳宇能源股份有限公司<\/h4>\s*<p>全端 \/ IoT 跨平台開發負責人<\/p>/);
+  const hamastar = article.match(/<h4>哈瑪星科技股份有限公司<\/h4>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(hamastar);
+  assert.match(hamastar, /<li>[^<]*主導 Code Review，追蹤進度並控管需求變更風險[^<]*<\/li>/);
+  assert.match(html, />下載 PDF<\/button>/);
+  assert.doesNotMatch(html, />下載 JSON<\/button>|<textarea\b/);
+  return article;
+}
+
 test("renders the read-only two-page Yuchen selection", async () => {
-  const response = await render("/?profile=yuchen-manager&mode=edit");
+  const response = await render("/?profile=yuchen-manager");
   assert.equal(response.status, 200);
   const html = await response.text();
-  const article = resumeArticle(html);
+  const article = checkPublicYuchenPage(html);
+  assert.match(html, />查看完整版<\/a>/);
   assert.match(article, /軟體課級主管 \/ 全端系統架構與專案管理/);
   assert.doesNotMatch(article, /App first, backend capable/);
   assert.match(article, /ASP\.NET Core Blazor/);
@@ -102,20 +115,17 @@ test("renders the read-only two-page Yuchen selection", async () => {
   assert.equal(jobCompanies(article).size, 7);
   assert.deepEqual([...portfolioCards(article).keys()], featuredIds);
   assert.equal(attachmentLinks(article).length, 1);
-  assert.match(html, />下載 PDF<\/button>/);
-  assert.match(html, />下載 JSON<\/button>/);
-  assert.doesNotMatch(html, /<textarea\b/);
 });
 
 test("the full Yuchen profile expands every job, project and supporting resource", async () => {
   const originalResponse = await render("/?resume=detail");
   const original = resumeArticle(await originalResponse.text());
-  const response = await render("/?profile=yuchen-manager&resume=detail&mode=edit");
+  const response = await render("/?profile=yuchen-manager&resume=detail");
   assert.equal(response.status, 200);
   const html = await response.text();
-  const full = resumeArticle(html);
+  const full = checkPublicYuchenPage(html);
   assert.match(full, /軟體課級主管 \/ 全端系統架構與專案管理/);
-  assert.doesNotMatch(html, /<textarea\b/);
+  assert.doesNotMatch(html, />查看完整版<\/a>/);
   assert.deepEqual(jobCompanies(full), jobCompanies(original));
   assert.match(full, /台新人壽/);
   assert.match(full, /class="job-portfolio"[^>]*>ECO-Buddy 手機遊戲與營運後台導覽（PDF）/);
@@ -131,6 +141,17 @@ test("the full Yuchen profile expands every job, project and supporting resource
   }
   assert.ok(links(actual.get("giant-wms")).some(href => href.endsWith("app-experience-2021-2024.pdf#page=3")));
   assert.deepEqual(new Set(attachmentLinks(full)), new Set(attachmentLinks(original)));
+});
+
+test("each Yuchen edition allows an explicit JSON backup without opening the editor", async () => {
+  for (const suffix of ["", "&resume=detail"]) {
+    const response = await render(`/?profile=yuchen-manager&mode=edit${suffix}`);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, />下載 JSON<\/button>/);
+    assert.doesNotMatch(html, /<form\b|<textarea\b/);
+    assert.equal(jobCompanies(resumeArticle(html)).size, suffix ? 9 : 7);
+  }
 });
 
 test("an unrecognized profile falls back to the original detailed resume", async () => {

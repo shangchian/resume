@@ -198,6 +198,7 @@ export default function ResumeBuilder({
   edition,
   initialResumeMode,
   publicOnly,
+  showProfileBackup,
 }: ResumeView) {
   const fullProfile = edition === "full";
   const [resume, setResume] = useState<ResumeData>(() => {
@@ -463,11 +464,11 @@ export default function ResumeBuilder({
     >
       {profile && (
         <div className="profile-actions toolbar-actions no-print" role="group" aria-label="宇辰履歷版本與下載">
-          <a href={`?profile=${profile}${fullProfile ? "" : "&resume=detail"}`}>
-            {fullProfile ? "查看兩頁投遞版" : "查看宇辰完整版"}
+          <a href={`?profile=${profile}${fullProfile ? "" : "&resume=detail"}${showProfileBackup ? "&mode=edit" : ""}`}>
+            {fullProfile ? "查看兩頁投遞版" : "查看完整版"}
           </a>
           <button type="button" onClick={() => window.print()}>下載 PDF</button>
-          <button type="button" onClick={downloadJson}>下載 JSON</button>
+          {showProfileBackup && <button type="button" onClick={downloadJson}>下載 JSON</button>}
         </div>
       )}
       {!publicOnly && (

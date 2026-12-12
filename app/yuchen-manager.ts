@@ -47,6 +47,7 @@ export const yuchenManagerResume: ResumeData = {
   experiences: [
     {
       ...byId(experiences, "flc-2026"),
+      role: "App / Web 跨平台開發負責人",
       portfolioLink: undefined,
       focus: "既有系統接手、交易可靠性與營運權限管理",
       stack: ["JavaScript", "Firebase", "Cloud Functions", "REST API", "Flutter"],
@@ -58,6 +59,7 @@ export const yuchenManagerResume: ResumeData = {
     },
     {
       ...byId(experiences, "ruiyu-2024"),
+      role: "全端 / IoT 跨平台開發負責人",
       focus: "能源監控 Dashboard、充電站營運後台與設備到雲端的資料整合",
       stack: ["React", "TypeScript", "Python", "RS-485 / Modbus", "Go", "MQTT", "WebSocket"],
       highlights: [
@@ -71,7 +73,7 @@ export const yuchenManagerResume: ResumeData = {
       focus: "政府與企業專案交付、.NET 後端架構及團隊開發規範",
       stack: ["C#", "ABP 6 / 7", "MVC", "MS-SQL", "Bitbucket CI/CD", "MobSF", "Fortify"],
       highlights: [
-        "管理 6 人小組，負責行動端與網頁後端開發。主導台北漁產交易管理系統，近 4 個月完成約 980 萬元專案驗收。",
+        "帶領 6 人團隊開發行動端與網頁後端，主導 Code Review，追蹤進度並控管需求變更風險。主責的台北漁產交易管理系統在近 4 個月內完成驗收，專案金額約 980 萬元。",
         "以 C#、ABP 6.0 / 7.0 與 MVC 規劃後端架構、RESTful API 規格與資料庫。原住民知識體系採用 MS-SQL 與 Neo4j，支援知識審核與關聯查詢。",
         "制定 Flutter 開發準則，建置 Bitbucket Pipeline，串接建置、MobSF 掃描、Fastlane 上傳與版本封存。原住民知識體系後端採用 Fortify 進行資安檢查。",
       ],
@@ -181,6 +183,7 @@ export const yuchenManagerFullResume: ResumeData = {
     const extra = fullJobDetails[source.id];
     return {
       ...source,
+      role: selected?.role ?? source.role,
       focus: selected?.focus ?? source.focus,
       highlights: extra && selected ? [...selected.highlights, ...extra.highlights] : source.highlights,
       stack: extra ? [...source.stack, ...extra.stack] : source.stack,

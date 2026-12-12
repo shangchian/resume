@@ -17,7 +17,9 @@
 | 兩頁投遞版 | 7 段精選經歷、4 件作品、1 份參考附件與進修課程 | [預覽投遞版](http://127.0.0.1:4173/resume/?profile=yuchen-manager) | [投遞版網址](https://shangchian.github.io/resume/?profile=yuchen-manager) |
 | 完整版 | 9 段經歷、9 件作品、3 份參考附件與進修課程，保留作品的操作影片與文件連結 | [預覽完整版](http://127.0.0.1:4173/resume/?profile=yuchen-manager&resume=detail) | [完整版網址](https://shangchian.github.io/resume/?profile=yuchen-manager&resume=detail) |
 
-兩個版本都採用 `app/yuchen-manager.ts` 的主管定位，與編輯器的本機草稿獨立。頁首可以切換版本，「下載 PDF」與「下載 JSON」會匯出當前版本。
+兩個版本都採用 `app/yuchen-manager.ts` 的主管定位，與編輯器的本機草稿獨立。投遞 104 時可將兩頁版匯出為 PDF 附檔。公開頁首只顯示版本切換與「下載 PDF」。自行備份時，在任一宇辰版網址加上 `&mode=edit` 即可下載該版 JSON。
+
+GitHub Pages 的兩個分享網址共用靜態 HTML，連結預覽採用通用的軟體研發摘要；開啟後會顯示所選版本的職缺定位。
 
 以 Chrome 選 A4、縮放 100%、關閉頁首及頁尾列印，宇辰投遞版為 2 頁，宇辰完整版為 4 頁。完整版的分頁如下。
 

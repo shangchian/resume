@@ -7,6 +7,7 @@ export type ResumeView = {
   edition?: "application" | "full";
   initialResumeMode: ResumeMode;
   publicOnly: boolean;
+  showProfileBackup: boolean;
 };
 
 export function getResumeView(query: ResumeQuery, editorByDefault = false): ResumeView {
@@ -17,5 +18,6 @@ export function getResumeView(query: ResumeQuery, editorByDefault = false): Resu
     edition: profile ? (detailed ? "full" : "application") : undefined,
     initialResumeMode: profile || detailed ? "detail" : "compact",
     publicOnly: profile !== undefined || !(editorByDefault || query.mode === "edit"),
+    showProfileBackup: profile !== undefined && query.mode === "edit",
   };
 }
