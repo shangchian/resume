@@ -216,6 +216,14 @@ export default function ResumeBuilder({
   const [readyToPersist, setReadyToPersist] = useState(publicOnly);
 
   useEffect(() => {
+    if (!publicOnly || !window.location.hash) return;
+
+    // On GitHub Pages the browser can resolve the fragment before React mounts the cards.
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (target?.classList.contains("portfolio-card")) target.scrollIntoView();
+  }, [publicOnly]);
+
+  useEffect(() => {
     if (publicOnly) return;
 
     const timer = window.setTimeout(() => {
